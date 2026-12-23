@@ -1,5 +1,7 @@
 import sys,datetime
 root=sys.argv[1]; sys.path.insert(0,root); icu=sys.argv[2]=='icu'
+if icu:
+  import icu as _i; sys.modules['pyicu']=_i
 import parsedatetime as pdt
 src=datetime.datetime(2026,12,23,10,30).timetuple()
 T=['9-11am','9 - 5pm','3:30 - 5:30pm','10 - 2am','2 - 5pm','8 - 8am','9:00 - 11:30','14:00 - 17:30','9 - 11','10:30 - 12:30 a meeting','9 - 11 uhr','9h30 - 11h30','10:00 - 12:00 alle','10:00 - 12:00 para']
