@@ -1,0 +1,26 @@
+name: icu
+on:
+  push:
+    branches: ["ci/kontrola-range-icu"]
+permissions:
+  contents: read
+jobs:
+  icu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -q && sudo apt-get install -yq libicu-dev pkg-config python3-venv python3-dev g++ >/dev/null
+          python3 -m venv /tmp/v && /tmp/v/bin/pip -q install PyICU==2.17 pytest
+          mkdir /tmp/base /tmp/head
+          git archive 821932d38b075ab4e268c7b53f221ee900b0a2d1 | tar x -C /tmp/base
+          git archive f118366ec560918f32fdd69cf45994c7894e1223 | tar x -C /tmp/head
+          for r in base head; do
+            /tmp/v/bin/python k/loc.py /tmp/$r icu > /tmp/loc-$r.txt 2>&1 || true
+            echo "SUITE $r"; (cd /tmp/$r && /tmp/v/bin/python -m pytest -q 2>&1 | tail -15) || true
+          done
+          echo BASELOC; cat /tmp/loc-base.txt; echo DIFFLOC; diff /tmp/loc-base.txt /tmp/loc-head.txt || true
