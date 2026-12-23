@@ -64,6 +64,42 @@ class test(unittest.TestCase):
             self.cal.evalRanges("today 3:30-5PM", start),
             (targetStart, targetEnd, 2))
 
+    def testStartWithoutMeridian(self):
+        start = datetime.datetime(2026, 12, 23, 10, 30).timetuple()
+        for text, first, last in (
+            ('9-11am', (9, 0), (11, 0)),
+            ('9 - 11 AM', (9, 0), (11, 0)),
+            ('8:30 - 11 a.m.', (8, 30), (11, 0)),
+            ('12 - 6am', (0, 0), (6, 0)),
+            ('9 - 5pm', (9, 0), (17, 0)),
+            ('3:30 - 5:30pm', (15, 30), (17, 30)),
+            ('3:30:00 - 5:30:00 p.m.', (15, 30), (17, 30)),
+            ('11:30 - 12:30pm', (11, 30), (12, 30)),
+            ('11:30-1pm', (11, 30), (13, 0)),
+            ('10 - 12pm', (10, 0), (12, 0)),
+        ):
+            with self.subTest(text=text):
+                self.assertExpectedResult(
+                    self.cal.evalRanges(text, start),
+                    (datetime.datetime(2026, 12, 23, *first).timetuple(),
+                     datetime.datetime(2026, 12, 23, *last).timetuple(), 2))
+
+    def testRangesWithUnchangedStart(self):
+        start = datetime.datetime(2026, 12, 23, 10, 30).timetuple()
+        for text, first, last in (
+            ('2 - 5pm', (14, 0), (17, 0)),
+            ('12 - 1pm', (12, 0), (13, 0)),
+            ('13:30 - 5pm', (13, 30), (17, 0)),
+            ('today 9:00 - 11:30 party', (9, 0), (11, 30)),
+            ('10 - 2am', (22, 0), (2, 0)),
+            ('11 - 12am', (23, 0), (0, 0)),
+        ):
+            with self.subTest(text=text):
+                self.assertExpectedResult(
+                    self.cal.evalRanges(text, start),
+                    (datetime.datetime(2026, 12, 23, *first).timetuple(),
+                     datetime.datetime(2026, 12, 23, *last).timetuple(), 2))
+
     def testDates(self):
         start = datetime.datetime(
             self.yr, self.mth, self.dy, self.hr, self.mn, self.sec).timetuple()

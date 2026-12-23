@@ -679,19 +679,20 @@ class Calendar(object):
 
         elif rangeFlag in (3, 7):
             m = re.search(self.ptc.rangeSep, parseStr)
-            # capturing the meridian from the end time
-            if self.ptc.usesMeridian:
-                ampm = re.search(self.ptc.am[0], parseStr)
-
-                # appending the meridian to the start time
-                if ampm is not None:
-                    startStr = parseStr[:m.start()] + self.ptc.meridian[0]
-                else:
-                    startStr = parseStr[:m.start()] + self.ptc.meridian[1]
-            else:
-                startStr = parseStr[:m.start()]
-
+            startStr = parseStr[:m.start()]
             endStr = parseStr[m.start() + 1:]
+
+            if self.ptc.usesMeridian:
+                # The start time takes the meridian of the end time, unless
+                # that puts it after the end, as in "11 - 1pm".
+                am, pm = self.ptc.meridian
+                endDT, _ = self.parse(endStr, sourceTime,
+                                      VERSION_CONTEXT_STYLE)
+                same, other = (am, pm) if endDT.tm_hour < 12 else (pm, am)
+                startDT, _ = self.parse(startStr + same, sourceTime,
+                                        VERSION_CONTEXT_STYLE)
+                startStr += same if startDT[:6] <= endDT[:6] else other
+
             retFlag = 2
 
         elif rangeFlag == 4:
@@ -2956,6 +2957,11 @@ class Constants(object):
 
         self.TIMERNG2 = (r'{0}\s*{rangeseparator}\s*{0}'
                          .format(self.RE_RTIMEHMS, **self.locale.re_values))
+        if self.locale.usesMeridian:
+            # "3:30 - 5:30pm" is left for TIMERNG4
+            self.TIMERNG2 += (r'(?!(?:{timeseparator}\d\d)?'
+                              r'\s*(?:{meridian})(?!\w))'
+                              .format(**self.locale.re_values))
 
         # "4-5pm "
         self.TIMERNG3 = (r'\d\d?\s*{rangeseparator}\s*{0}'

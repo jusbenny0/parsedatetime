@@ -104,6 +104,9 @@
     weekday directly after the modifier, as in "next week monday" or "next week on
     friday", which used to be ignored (#295, #370, #371, #374, thanks to @jay23606
     and @Lyrnc).
+    BEHAVIOR CHANGE: evalRanges() reads a start time without am or pm as the one
+    before the end: "9-11am" and "9 - 5pm" start at 09:00, where they used to
+    start at 21:00, after the end. "3:30 - 5:30pm" no longer loses the pm.
 
 22 Dec 2026 - bear
     v2.7 release, with the security fixes below also released as v2.6.1 for
