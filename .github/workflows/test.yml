@@ -6,9 +6,9 @@ name: Tests
 
 on:
   pull_request:
-    branches: [main, "release/*"]
+    branches: [main, "release/*", "ci/**"]
   push:
-    branches: [main, "release/*"]
+    branches: [main, "release/*", "ci/**"]
   workflow_dispatch:
 
 permissions:
